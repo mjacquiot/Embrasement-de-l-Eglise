@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0e17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grelot 43">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Grelot le Lutin — Dunières</title>
+<style>
+  :root {
+    --bg: #0b0e17;
+    --card: #151b2b;
+    --border: #26314d;
+    --text: #f3f6fc;
+    --muted: #9aa7c2;
+    --blue: #2563eb;
+    --gold: #d97706;
+    --green: #059669;
+    --amber: #ea580c;
+    --purple: #7c3aed;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 14px 14px 112px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    line-height: 1.4;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 { font-size: 1.15rem; margin: 0 0 4px; color: #fde68a; }
+  .sub { font-size: 0.82rem; color: var(--muted); margin: 0 0 10px; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .pill-btn {
+    background: #1e293b;
+    color: #93c5fd;
+    border: 1px solid #334155;
+    border-radius: 99px;
+    padding: 7px 13px;
+    font-size: 0.80rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pill-install {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0b0e17;
+    border: none;
+    border-radius: 99px;
+    padding: 8px 15px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .pill-installed {
+    background: #064e3b;
+    color: #6ee7b7;
+    border: 1px solid #10b981;
+    border-radius: 99px;
+    padding: 7px 13px;
+    font-size: 0.80rem;
+    font-weight: 700;
+  }
+  .offline-bar {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 10px;
+    display: inline-block;
+    background: #172554;
+    color: #93c5fd;
+    border: 1px solid #1d4ed8;
+  }
+  .offline-bar.ready {
+    background: #052e16;
+    color: #86efac;
+    border-color: #16a34a;
+  }
+  .ios-help {
+    display: none;
+    margin-top: 10px;
+    background: #1e293b;
+    border: 1px solid #f59e0b;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.82rem;
+    color: #fef3c7;
+    text-align: left;
+  }
+  .status-bar {
+    position: sticky;
+    top: 8px;
+    z-index: 10;
+    background: #111827ee;
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+  .status-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .progress-wrap {
+    height: 8px;
+    background: #1f2937;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #fbbf24);
+    transition: width 0.08s linear;
+  }
+  .intro-card {
+    background: #10203a;
+    border: 1px solid #2563eb;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .intro-title {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #93c5fd;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+  }
+  .intro-text { font-size: 0.9rem; color: #e2e8f0; }
+  .list { display: flex; flex-direction: column; gap: 12px; }
+  .track-wrap { display: flex; flex-direction: column; }
+  .btn-track {
+    width: 100%;
+    text-align: left;
+    background: var(--card);
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-left-width: 7px;
+    border-radius: 14px;
+    padding: 13px 14px;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  .btn-track.has-maxime {
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+  }
+  .btn-track:active { transform: scale(0.985); }
+  .btn-track.color-blue { border-left-color: var(--blue); }
+  .btn-track.color-gold { border-left-color: var(--gold); }
+  .btn-track.color-green { border-left-color: var(--green); }
+  .btn-track.color-amber { border-left-color: var(--amber); }
+  .btn-track.color-purple { border-left-color: var(--purple); }
+  .btn-track.playing {
+    background: #1e293b;
+    border-color: #fbbf24;
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.28);
+  }
+  .btn-track.played { opacity: 0.65; }
+  .row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .title { font-size: 1.02rem; font-weight: 700; }
+  .badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 3px 7px;
+    border-radius: 99px;
+    background: #27324a;
+    color: #dbeafe;
+  }
+  .dur { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cue { font-size: 0.83rem; color: #cbd5e1; }
+  .done-tag {
+    display: none;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #34d399;
+  }
+  .btn-track.played .done-tag { display: inline; }
+  .maxime-box {
+    background: #0f172a;
+    border: 1px solid #1e3a8a;
+    border-top: none;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    padding: 10px 13px;
+    font-size: 0.88rem;
+    color: #dbeafe;
+  }
+  .maxime-box strong { color: #60a5fa; }
+  body.hide-lines .maxime-box,
+  body.hide-lines .intro-card { display: none; }
+  body.hide-lines .btn-track.has-maxime {
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
+  }
+  .footer-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, #0b0e17 75%, transparent);
+    display: flex;
+    gap: 10px;
+  }
+  .btn-stop {
+    flex: 2;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35);
+  }
+  .btn-reset {
+    flex: 1;
+    background: #1f2937;
+    color: #e5e7eb;
+    border: 1px solid #374151;
+    border-radius: 14px;
+    padding: 16px 10px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>🎄 Grelot le Lutin — Dunières (4 déc.)</h1>
+    <p class="sub">Appli spectacle · Voix naturelle + répliques en direct</p>
+    <div class="toolbar">
+      <button class="pill-install" id="installBtn" type="button">📲 Installer l'appli sur mon téléphone</button>
+      <span class="pill-installed" id="installedBadge" style="display:none;">📱 Appli installée</span>
+      <button class="pill-btn" id="toggleLinesBtn" type="button">👁 Mes répliques : AFFICHÉES</button>
+      <button class="pill-btn" id="precacheBtn" type="button">⬇️ Charger hors-ligne</button>
+    </div>
+    <div>
+      <span class="offline-bar" id="offlineStatus">⏳ Vérification du mode hors-ligne…</span>
+    </div>
+    <div class="ios-help" id="iosHelp">
+      <strong>Sur iPhone / iPad (Safari) :</strong><br>
+      1. Touchez le bouton <strong>Partager</strong> (carré avec flèche vers le haut ⬆️) en bas de Safari.<br>
+      2. Choisissez <strong>« Sur l'écran d'accueil »</strong> puis validez <strong>Ajouter</strong>.<br>
+      <em>(L'icône dorée de Grelot apparaîtra sur votre téléphone comme une vraie appli !)</em>
+    </div>
+  </header>
+
+  <div class="status-bar">
+    <div class="status-top">
+      <span id="nowPlaying">Prêt (coupez les notifications + Mode Avion OK)</span>
+      <span id="timeText">00:00 / 00:00</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="intro-card">
+    <div class="intro-title">🎬 INTRO — CE QUE VOUS DITES AVANT LA PISTE 01</div>
+    <div class="intro-text">« Bonsoir Dunières ! Bonsoir les enfants, bonsoir les parents ! Il fait drôlement frais ce soir dans notre Haut Pays du Velay, hein ? Ce soir, on ouvre ensemble la case numéro quatre du calendrier de l&#x27;Avent de Dunières — une belle case dédiée à notre CCAS, qui représente une poignée de main, le symbole de l&#x27;entraide et de la solidarité. Et juste avant que notre vieille église Saint-Martin ne s&#x27;embrase, j&#x27;aimerais vous raconter une histoire… Il était une fois, tout en haut du clocher de Saint-Martin… »<br>→ (Levez les yeux vers le clocher, l&#x27;air stupéfait, et lancez la Piste 01 !)</div>
+  </div>
+
+  <div class="list" id="trackList"></div>
+
+  <div class="footer-bar">
+    <button class="btn-reset" id="resetBtn" type="button">↺ Réinit.</button>
+    <button class="btn-stop" id="stopBtn" type="button">■ STOP IMMÉDIAT</button>
+  </div>
+
+<script>
+const TRACKS = [{"id": "01", "filename": "01_allo_dunieres.mp3", "title": "01 · L'erreur de fréquence (Allô Patron ?)", "badge": "INTRO", "color": "blue", "cue": "Juste après votre intro (« Il était une fois, tout en haut du clocher… »)", "maxime_after": "« Mais… qu'est-ce que c'est que ça ?! Les enfants, vous avez entendu ? Il y a un lutin du Père Noël perché sur notre clocher qui s'est branché par erreur sur notre enceinte ! Il demande si on l'entend… On lui répond trèèès fort ? À trois, on crie \"OUI GRELOT !\" Un… deux… trois ! »\n(Les enfants crient « OUI GRELOT ! »)\n« Oui Grelot, on t'entend ! Mais qu'est-ce que tu fabriques là-haut dans le noir ?! »", "durStr": "00:24", "audioUrl": "./audio/01_allo_dunieres.mp3"}, {"id": "02", "filename": "02_marcel_hibou_buvette.mp3", "title": "02 · Marcel le hibou & la buvette", "badge": "HUMOUR", "color": "blue", "cue": "Après « OUI GRELOT ! » et « Qu'est-ce que tu fabriques là-haut dans le noir ?! »", "maxime_after": "(Clin d'œil complice vers la buvette et les parents)\n« On verra pour la buvette tout à l'heure, Grelot ! Mais tu ne nous as toujours pas dit : c'est quoi ton énorme souci là-haut ?! »", "durStr": "00:30", "audioUrl": "./audio/02_marcel_hibou_buvette.mp3"}, {"id": "03", "filename": "03_eternuement_pulls_grattent.mp3", "title": "03 · L'éternuement & les pulls qui grattent", "badge": "PROBLÈME", "color": "blue", "cue": "Après avoir demandé à Grelot quel est son « énorme souci » là-haut", "maxime_after": "« Oh là là les enfants, les pulls qui grattent toute l'année, on ne peut pas le laisser finir comme ça ! Il faut qu'on l'aide !\n(Laissez 2-3 enfants proposer une idée, puis montrez la case n°4)\nAttends Grelot ! Tu sais ce qu'il y a sur la case numéro 4 du calendrier de l'Avent ce soir ? Une poignée de main ! C'est le symbole de notre CCAS : l'entraide, la solidarité, ne laisser personne dans le froid ! Et si tout le monde sur la place se serrait la main pour t'envoyer de la chaleur ?! »", "durStr": "00:39", "audioUrl": "./audio/03_eternuement_pulls_grattent.mp3"}, {"id": "04", "filename": "04_ccas_microbes_moufles.mp3", "title": "04 · Case n°4, CCAS & microbes dans les moufles", "badge": "SOLIDARITÉ", "color": "blue", "cue": "Juste après avoir proposé que toute la place se serre la main pour le CCAS", "maxime_after": "(Sourire complice aux parents)\n« Il a raison Grelot, on garde nos microbes dans nos moufles ! Les enfants, on est prêts pour son idée de génie ? À trois : Un, deux, trois… OUI GRELOT, DIS-NOUS TOUT ! »", "durStr": "00:32", "audioUrl": "./audio/04_ccas_microbes_moufles.mp3"}, {"id": "05", "filename": "05_consigne_telephones.mp3", "title": "05 · Sortez les lampes torches !", "badge": "ACTION", "color": "blue", "cue": "Après le « OUI GRELOT, DIS-NOUS TOUT ! » crié par le public", "maxime_after": "(Prenez 20–25 s pour orchestrer toute la place dans le noir !)\n« Allez les parents, on joue le jeu pour les enfants ! On sort les téléphones, on allume la lampe torche… et on la cache contre son cœur !\nLes enfants, vous vérifiez que papa et maman ont bien leur petite flamme ? On lève bien haut les deux mains !\nCe soir, comme la poignée de main du CCAS, on va tendre des centaines de mains pleines de lumière vers notre église Saint-Martin… Attention… 3… 2… 1… LUMIÈRE POUR GRELOT !! »\n(Attendez 2-3 secondes que toute la place illumine le ciel, puis lancez 06 !)", "durStr": "00:34", "audioUrl": "./audio/05_consigne_telephones.mp3"}, {"id": "06", "filename": "06_ocean_etoiles_voie_lactee.mp3", "title": "06 · Waouh ! La Voie Lactée sur la place", "badge": "EFFET WAOUH", "color": "gold", "cue": "Dès que toute la place crie « 3, 2, 1, LUMIÈRE ! » et brandit les flashs vers le clocher", "maxime_after": "(Continuez à agiter la main vers le ciel, puis choisissez Fin A ou Fin B :)\n• Si TOP ARTIFICIER CALÉ (07A) : « On a réussi !! Grelot, tu es prêt pour lancer le grand embrasement ?! »\n• Si PAS DE SYNCHRO / ATTENTE (07B recommandé) : « Bravo Dunières ! Grelot, dis-nous… ça y est, la magie est allumée là-haut ?! »", "durStr": "00:32", "audioUrl": "./audio/06_ocean_etoiles_voie_lactee.mp3"}, {"id": "07A", "filename": "07A_final_synchro_decompte.mp3", "title": "07A · FINAL SYNCHRO (Décompte 5..1)", "badge": "SI TOP ARTIFICIER", "color": "green", "cue": "OPTION A (uniquement si top calé avec l'artificier) : après « Grelot, tu es prêt ?! »", "maxime_after": "(Faites signe à l'artificier sur « Un… Joyeux Noël Dunières ! » et profitez du feu avec le public !)", "durStr": "00:21", "audioUrl": "./audio/07A_final_synchro_decompte.mp3"}, {"id": "07B", "filename": "07B_final_meche_lente.mp3", "title": "07B · FINAL MÈCHE LENTE (Anti-attente)", "badge": "RECOMMANDÉ SOLO", "color": "amber", "cue": "OPTION B (pas de synchro / 3 à 5 min avant le feu) : après « La magie est allumée là-haut ?! »", "maxime_after": "« Vous l'avez entendu ! Ne quittez plus notre église Saint-Martin des yeux, la magie grimpe pierre par pierre… Et juste après l'embrasement, on se retrouve tous à la buvette pour partager un moment convivial et solidaire au profit du CCAS ! Bon spectacle à tous ! »", "durStr": "00:38", "audioUrl": "./audio/07B_final_meche_lente.mp3"}, {"id": "08", "filename": "08_bonus_attente_marcel_envole.mp3", "title": "08 · BONUS (Marcel vient de s'envoler !)", "badge": "OPTIONNEL", "color": "purple", "cue": "Optionnel : 2 à 3 minutes après 07B si l'embrasement tarde encore un peu", "maxime_after": "(Souriez vers l'église en montrant le clocher du doigt — le feu va partir !)", "durStr": "00:13", "audioUrl": "./audio/08_bonus_attente_marcel_envole.mp3"}];
+const CACHE_NAME = "grelot-dunieres-v1";
+const audio = new Audio();
+audio.preload = "auto";
+
+let currentId = null;
+let deferredPrompt = null;
+let wakeLock = null;
+
+const listEl = document.getElementById("trackList");
+const nowEl = document.getElementById("nowPlaying");
+const timeEl = document.getElementById("timeText");
+const fillEl = document.getElementById("progressFill");
+const toggleBtn = document.getElementById("toggleLinesBtn");
+const installBtn = document.getElementById("installBtn");
+const installedBadge = document.getElementById("installedBadge");
+const iosHelp = document.getElementById("iosHelp");
+const offlineEl = document.getElementById("offlineStatus");
+const precacheBtn = document.getElementById("precacheBtn");
+
+function fmt(sec) {
+  if (!isFinite(sec) || sec < 0) sec = 0;
+  const s = Math.floor(sec);
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+function escHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+}
+
+function clearPlayingClass() {
+  document.querySelectorAll(".btn-track").forEach(el => el.classList.remove("playing"));
+}
+
+async function requestWakeLock() {
+  if (!("wakeLock" in navigator)) return;
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+  } catch {}
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") requestWakeLock();
+});
+requestWakeLock();
+
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+if (isStandalone) {
+  installBtn.style.display = "none";
+  installedBadge.style.display = "inline-block";
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+window.addEventListener("appinstalled", () => {
+  installBtn.style.display = "none";
+  iosHelp.style.display = "none";
+  installedBadge.style.display = "inline-block";
+});
+
+installBtn.addEventListener("click", async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    return;
+  }
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  if (isIOS) {
+    iosHelp.style.display = iosHelp.style.display === "block" ? "none" : "block";
+  } else {
+    alert("Dans le menu de votre navigateur (⋮ en haut à droite), touchez « Installer l'application » ou « Ajouter à l'écran d'accueil ».");
+  }
+});
+
+async function checkOfflineCache() {
+  if (!("caches" in window)) {
+    offlineEl.textContent = "⚠️ Cache navigateur indisponible";
+    return;
+  }
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    let okCount = 0;
+    for (const t of TRACKS) {
+      const match = await cache.match(t.audioUrl);
+      if (match) okCount++;
+    }
+    if (okCount === TRACKS.length) {
+      offlineEl.textContent = `✅ Prêt hors-ligne (${okCount}/${TRACKS.length} sons en mémoire — Mode Avion OK)`;
+      offlineEl.classList.add("ready");
+    } else {
+      offlineEl.textContent = `⏳ Mise en cache : ${okCount}/${TRACKS.length} sons…`;
+      offlineEl.classList.remove("ready");
+    }
+  } catch {
+    offlineEl.textContent = "⏳ Initialisation hors-ligne…";
+  }
+}
+
+async function forcePrecache() {
+  if (!("caches" in window)) return;
+  offlineEl.textContent = "⬇️ Téléchargement des 9 sons pour le mode hors-ligne…";
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    const urls = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", ...TRACKS.map(t => t.audioUrl)];
+    await cache.addAll(urls);
+    await checkOfflineCache();
+  } catch (err) {
+    offlineEl.textContent = "⚠️ Ouvrez via HTTPS (GitHub Pages) pour le cache hors-ligne";
+  }
+}
+precacheBtn.addEventListener("click", forcePrecache);
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js", { scope: "./" })
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => checkOfflineCache())
+    .catch(() => checkOfflineCache());
+  setTimeout(checkOfflineCache, 1500);
+  setTimeout(checkOfflineCache, 4000);
+} else {
+  checkOfflineCache();
+}
+
+toggleBtn.addEventListener("click", () => {
+  const hidden = document.body.classList.toggle("hide-lines");
+  toggleBtn.textContent = hidden ? "👁 Mes répliques : MASQUÉES" : "👁 Mes répliques : AFFICHÉES";
+});
+
+TRACKS.forEach(t => {
+  const wrap = document.createElement("div");
+  wrap.className = "track-wrap";
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn-track color-" + t.color + (t.maxime_after ? " has-maxime" : "");
+  btn.dataset.id = t.id;
+  btn.innerHTML = `
+    <div class="row-top">
+      <span class="title">${t.title}</span>
+      <span class="badges">
+        <span class="done-tag">✓ Joué</span>
+        <span class="badge">${t.badge}</span>
+        <span class="dur">${t.durStr}</span>
+      </span>
+    </div>
+    <div class="cue">⏱ ${t.cue}</div>
+  `;
+  btn.addEventListener("click", () => {
+    requestWakeLock();
+    clearPlayingClass();
+    audio.pause();
+    audio.src = t.audioUrl;
+    audio.currentTime = 0;
+    currentId = t.id;
+    btn.classList.add("playing");
+    nowEl.textContent = "En lecture : " + t.title;
+    audio.play().catch(err => {
+      nowEl.textContent = "Erreur lecture : " + err.message;
+    });
+  });
+  wrap.appendChild(btn);
+
+  if (t.maxime_after) {
+    const mbox = document.createElement("div");
+    mbox.className = "maxime-box";
+    mbox.innerHTML = "<strong>🎤 À vous ensuite :</strong><br>" + escHtml(t.maxime_after);
+    wrap.appendChild(mbox);
+  }
+
+  listEl.appendChild(wrap);
+});
+
+audio.addEventListener("timeupdate", () => {
+  const d = audio.duration || 0;
+  const c = audio.currentTime || 0;
+  timeEl.textContent = fmt(c) + " / " + fmt(d);
+  fillEl.style.width = d > 0 ? Math.min(100, (c / d) * 100) + "%" : "0%";
+});
+
+audio.addEventListener("ended", () => {
+  if (currentId) {
+    const btn = document.querySelector(`.btn-track[data-id="${currentId}"]`);
+    if (btn) {
+      btn.classList.remove("playing");
+      btn.classList.add("played");
+    }
+  }
+  nowEl.textContent = "Terminé — à vous au micro !";
+  fillEl.style.width = "100%";
+});
+
+document.getElementById("stopBtn").addEventListener("click", () => {
+  audio.pause();
+  audio.currentTime = 0;
+  clearPlayingClass();
+  nowEl.textContent = "Arrêté";
+  fillEl.style.width = "0%";
+  timeEl.textContent = "00:00 / 00:00";
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  document.querySelectorAll(".btn-track").forEach(el => el.classList.remove("played", "playing"));
+  nowEl.textContent = "Coches réinitialisées — prêt !";
+});
+</script>
+</body>
+</html>
